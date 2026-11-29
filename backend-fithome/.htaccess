@@ -1,0 +1,24 @@
+# FitHome Backend - Web Server Hardening Rules
+Options -Indexes
+
+# Blokir akses langsung ke file sensitif dan konfigurasi
+<FilesMatch "\.(sqlite|db|sql|env|ini|json|log|bak|sh|bat|cmd|md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Blokir akses ke file tersembunyi (.* termasuk .htaccess, .git)
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

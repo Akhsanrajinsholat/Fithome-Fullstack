@@ -1,0 +1,41 @@
+# Dependencies
+**/node_modules/
+**/vendor/
+
+# Build
+**/dist/
+**/build/
+
+# Environment variables
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local database files
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+
+# Logs
+**/*.log
+
+# IDE and OS
+**/.vscode/
+**/.idea/
+.DS_Store
+Thumbs.db
+
+# Firebase credentials
+**/service-account*.json
+**/*firebase-adminsdk*.json
+
+# PHP sessions
+backend-fithome/sessions/*
+!backend-fithome/sessions/.htaccess
+
+# User uploaded files (keep folder protection rules separately)
+
+# User uploaded avatars
+backend-fithome/uploads/avatars/*
+!backend-fithome/uploads/avatars/.htaccess
+!backend-fithome/uploads/avatars/.gitkeep

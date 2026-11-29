@@ -1,0 +1,8 @@
+# Lindungi file database dari akses web langsung
+<FilesMatch "\.(sqlite|db|sql)$">
+    Require all denied
+    Deny from all
+</FilesMatch>
+
+Options -Indexes
+Deny from all

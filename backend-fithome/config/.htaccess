@@ -1,0 +1,3 @@
+# Lindungi file konfigurasi dari akses web langsung
+Deny from all
+Options -Indexes
