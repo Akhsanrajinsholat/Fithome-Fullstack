@@ -131,6 +131,9 @@ export async function deleteArticle(id) {
 export async function loginUser(email, password) {
   return request('/auth/login.php', {
     method: 'POST',
+    headers: {
+      'Content-Type': 'text/plain',
+    },
     body: JSON.stringify({ email, password }),
   });
 }
