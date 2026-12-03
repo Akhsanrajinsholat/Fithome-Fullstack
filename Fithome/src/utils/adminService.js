@@ -20,9 +20,7 @@ import {
   updateArticle as phpUpdateArticle,
   deleteArticle as phpDeleteArticle,
 } from './phpApiService';
-
-const API_BASE_URL =
-  import.meta.env.VITE_PHP_API_URL || 'http://localhost:8000/api';
+import { API_BASE_URL } from '../config/api';
 
 async function adminRequest(endpoint, options = {}) {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {

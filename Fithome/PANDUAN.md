@@ -1,4 +1,4 @@
-﻿# PANDUAN PROYEK FITHOME
+# PANDUAN PROYEK FITHOME
 
 FitHome adalah aplikasi web kebugaran berbasis React, PHP, dan MySQL.
 
@@ -42,7 +42,7 @@ Backend:
 File konfigurasi frontend berada di Fithome/.env.
 
 Isi variabel API:
-VITE_PHP_API_URL=http://localhost:8000/api
+VITE_PHP_API_URL=https://saibara.tail8d9ed.ts.net/fithome/api
 
 Jangan unggah file .env ke repository publik.
 
@@ -140,8 +140,10 @@ Fithome/dist/
 
 Frontend:
 - Deploy menggunakan Vercel.
-- Atur VITE_PHP_API_URL di Environment Variables Vercel.
-- Gunakan URL backend production, bukan localhost.
+- Atur Environment Variable VITE_PHP_API_URL di Vercel menjadi:
+  https://saibara.tail8d9ed.ts.net/fithome/api
+- Redeploy frontend setelah mengubah Environment Variables.
+- Konfigurasi default production frontend juga mengarah ke backend server pribadi FitHome.
 
 Backend:
 - Gunakan hosting yang mendukung PHP.
