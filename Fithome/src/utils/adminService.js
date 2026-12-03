@@ -21,7 +21,8 @@ import {
   deleteArticle as phpDeleteArticle,
 } from './phpApiService';
 
-import { API_BASE_URL } from '../config/api';
+const API_BASE_URL =
+  import.meta.env.VITE_PHP_API_URL || 'https://saibara.tail8d9ed.ts.net/fithome/api/';
 
 async function adminRequest(endpoint, options = {}) {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {

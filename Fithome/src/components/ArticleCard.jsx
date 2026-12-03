@@ -1,9 +1,10 @@
 import { Clock, ArrowRight } from 'lucide-react';
-import { BACKEND_BASE_URL } from '../config/api';
+
+const BACKEND_URL = 'https://saibara.tail8d9ed.ts.net/fithome';
 
 function normalizeArticleImage(src) {
   if (!src) return null;
-  if (src.startsWith('/uploads/')) return BACKEND_BASE_URL + src;
+  if (src.startsWith('/uploads/')) return BACKEND_URL + src;
   return src;
 }
 

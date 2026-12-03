@@ -20,13 +20,14 @@ import { useAuth } from '../context/AuthContext';
 import { readWorkoutHistory } from '../utils/workoutHistory';
 import { logoutUser } from '../utils/phpApiService';
 
-import { API_BASE_URL, BACKEND_BASE_URL } from '../config/api';
+const API_BASE_URL = import.meta.env.VITE_PHP_API_URL || 'https://saibara.tail8d9ed.ts.net/fithome/api/';
+const BACKEND_URL = API_BASE_URL.replace(/\/api\/?$/, '');
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
 function normalizeAvatarUrl(url) {
   if (!url) return '';
-  if (url.startsWith('/uploads/')) return `${BACKEND_BASE_URL}${url}`;
+  if (url.startsWith('/uploads/')) return `${BACKEND_URL}${url}`;
   return url;
 }
 
