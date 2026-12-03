@@ -1,9 +1,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
-import { Menu, UserRound, X, ShieldCheck, LogOut } from 'lucide-react';
+import { Menu, UserRound, X, LogOut, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { logoutUser } from '../utils/phpApiService';
 import Logo from './Logo';
 
 const navItems = [
@@ -18,7 +17,8 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-  const { user, isAdmin } = useAuth();
+  const [logoutNotice, setLogoutNotice] = useState(false);
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
 
@@ -99,14 +99,22 @@ export default function Navbar() {
     setIsOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!logoutNotice) return undefined;
+    const timer = setTimeout(() => setLogoutNotice(false), 3500);
+    return () => clearTimeout(timer);
+  }, [logoutNotice]);
+
   const confirmLogout = async () => {
     try {
-      await logoutUser();
-      setShowLogoutModal(false);
-      navigate('/');
+      await logout();
     } catch (error) {
       console.error('Logout gagal:', error);
-      alert(error.message || 'Gagal keluar. Silakan coba lagi.');
+    } finally {
+      setShowLogoutModal(false);
+      setIsOpen(false);
+      setLogoutNotice(true);
+      navigate('/', { replace: true });
     }
   };
 
@@ -165,8 +173,8 @@ export default function Navbar() {
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
-            ? 'glass-dark border-b border-border shadow-lg'
-            : 'bg-transparent'
+          ? 'glass-dark border-b border-border shadow-lg'
+          : 'bg-transparent'
           }`}
       >
         <div className="container-main">
@@ -198,10 +206,10 @@ export default function Navbar() {
                     key={item.label}
                     onClick={() => handleNavClick(item)}
                     className={`nav-link px-2 lg:px-3 text-xs lg:text-sm whitespace-nowrap transition-all duration-200 ${active
-                        ? 'active text-accent'
-                        : locked
-                          ? 'opacity-70 hover:opacity-100'
-                          : ''
+                      ? 'active text-accent'
+                      : locked
+                        ? 'opacity-70 hover:opacity-100'
+                        : ''
                       }`}
                     title={
                       locked
@@ -218,16 +226,6 @@ export default function Navbar() {
             <div className="hidden md:flex shrink-0 items-center gap-2 lg:gap-3">
               {user ? (
                 <>
-                  {isAdmin && (
-                    <Link
-                      to="/admin"
-                      className="flex items-center gap-1.5 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/20 transition-colors"
-                    >
-                      <ShieldCheck size={13} />
-                      Dashboard Admin
-                    </Link>
-                  )}
-
                   <Link
                     to="/profil"
                     className="btn-ghost max-w-36 lg:max-w-44 truncate text-xs lg:text-sm py-2 px-3 lg:px-4"
@@ -235,7 +233,7 @@ export default function Navbar() {
                   >
                     <UserRound size={15} />
                     <span className="truncate">
-                      {user.displayName || user.email}
+                      {user.name || user.displayName || user.email}
                     </span>
                   </Link>
 
@@ -294,10 +292,10 @@ export default function Navbar() {
                     key={item.label}
                     onClick={() => handleNavClick(item)}
                     className={`flex w-full items-center justify-between px-3 py-2.5 rounded-lg font-body text-sm transition-all duration-200 ${active
-                        ? 'text-accent bg-accent/15 font-semibold'
-                        : locked
-                          ? 'text-text-muted hover:bg-bg-secondary hover:text-text-secondary'
-                          : 'text-text-secondary hover:text-text-primary hover:bg-bg-secondary'
+                      ? 'text-accent bg-accent/15 font-semibold'
+                      : locked
+                        ? 'text-text-muted hover:bg-bg-secondary hover:text-text-secondary'
+                        : 'text-text-secondary hover:text-text-primary hover:bg-bg-secondary'
                       }`}
                   >
                     <span className="flex items-center gap-2">
@@ -319,17 +317,6 @@ export default function Navbar() {
               <div className="mt-3 pt-3 border-t border-border">
                 {user ? (
                   <div className="space-y-2">
-                    {isAdmin && (
-                      <Link
-                        to="/admin"
-                        onClick={() => setIsOpen(false)}
-                        className="flex items-center justify-center gap-2 rounded-xl border border-accent/30 bg-accent/10 px-4 py-2.5 text-sm font-semibold text-accent hover:bg-accent/20 transition-colors w-full"
-                      >
-                        <ShieldCheck size={15} />
-                        Panel Admin
-                      </Link>
-                    )}
-
                     <Link
                       to="/profil"
                       onClick={() => setIsOpen(false)}
@@ -415,6 +402,15 @@ export default function Navbar() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+      {logoutNotice && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl border border-accent/30 bg-bg-card px-4 py-3 text-sm font-medium text-text-primary shadow-2xl animate-fade-in"
+        >
+          <CheckCircle2 size={18} className="text-accent shrink-0" />
+          <span>Berhasil keluar dari akun FitHome.</span>
         </div>
       )}
     </>

@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { logoutUser } from '../utils/phpApiService';
 import Logo from '../components/Logo';
 
 const navItems = [
@@ -25,19 +24,19 @@ const navItems = [
 ];
 
 export default function AdminLayout() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const confirmLogout = async () => {
     try {
-      await logoutUser();
-      setShowLogoutModal(false);
-      navigate('/');
+      await logout();
     } catch (error) {
       console.error('Logout gagal:', error);
-      alert(error.message || 'Gagal keluar. Silakan coba lagi.');
+    } finally {
+      setShowLogoutModal(false);
+      navigate('/', { replace: true });
     }
   };
 

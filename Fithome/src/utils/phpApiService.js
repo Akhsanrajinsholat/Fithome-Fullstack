@@ -3,7 +3,9 @@
  * Menggunakan base URL http://localhost/backend-fithome atau http://localhost:8000
  */
 
-const API_BASE_URL = import.meta.env.VITE_PHP_API_URL || 'https://saibara.tail8d9ed.ts.net/fithome/api/';
+const API_BASE_URL = (
+  import.meta.env.VITE_PHP_API_URL || 'https://saibara.tail8d9ed.ts.net/fithome/api'
+).replace(/\/+$/, '');
 
 /**
  * Helper request fetch terstandarisasi
@@ -131,6 +133,7 @@ export async function deleteArticle(id) {
 export async function loginUser(email, password) {
   return request('/auth/login.php', {
     method: 'POST',
+    cache: 'no-store',
     headers: {
       'Content-Type': 'text/plain',
     },
@@ -141,16 +144,21 @@ export async function loginUser(email, password) {
 export async function registerUser(name, email, password) {
   return request('/auth/register.php', {
     method: 'POST',
+    cache: 'no-store',
     body: JSON.stringify({ name, email, password }),
   });
 }
 
 export async function getCurrentUser() {
-  return request('/auth/me.php');
+  return request('/auth/me.php', {
+    method: 'GET',
+    cache: 'no-store',
+  });
 }
 
 export async function logoutUser() {
   return request('/auth/logout.php', {
     method: 'POST',
+    cache: 'no-store',
   });
 }

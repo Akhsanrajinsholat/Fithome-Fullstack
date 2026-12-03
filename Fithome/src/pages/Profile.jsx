@@ -18,9 +18,10 @@ import {
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { readWorkoutHistory } from '../utils/workoutHistory';
-import { logoutUser } from '../utils/phpApiService';
 
-const API_BASE_URL = import.meta.env.VITE_PHP_API_URL || 'https://saibara.tail8d9ed.ts.net/fithome/api/';
+const API_BASE_URL = (
+  import.meta.env.VITE_PHP_API_URL || 'https://saibara.tail8d9ed.ts.net/fithome/api'
+).replace(/\/+$/, '');
 const BACKEND_URL = API_BASE_URL.replace(/\/api\/?$/, '');
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
