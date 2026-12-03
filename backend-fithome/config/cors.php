@@ -12,19 +12,22 @@ function handleCors() {
     $allowedOrigins = [
         'https://fithome-fullstack.vercel.app',
         'http://localhost:5173',
-        'http://localhost:4173'
+        'http://localhost:4173',
+        'http://127.0.0.1:5173',
+        'http://127.0.0.1:4173',
     ];
 
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $isVercelPreview = (bool)preg_match('/^https:\/\/fithome-fullstack(-[a-z0-9-]+)?\.vercel\.app$/i', $origin);
 
-    if (in_array($origin, $allowedOrigins, true)) {
+    if ($origin !== '' && (in_array($origin, $allowedOrigins, true) || $isVercelPreview)) {
         header("Access-Control-Allow-Origin: {$origin}");
         header('Access-Control-Allow-Credentials: true');
         header('Vary: Origin');
     }
 
     header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Accept');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Accept, Cache-Control, Pragma');
     header('Access-Control-Max-Age: 86400');
 
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {

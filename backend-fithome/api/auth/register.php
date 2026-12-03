@@ -4,13 +4,19 @@
  * Body: { "name": "...", "email": "...", "password": "..." }
  */
 
+require_once __DIR__ . '/../../config/cors.php';
+handleCors();
+
+if (php_sapi_name() !== 'cli') {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+}
+
 require_once __DIR__ . '/../../config/security.php';
 require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../config/cors.php';
 require_once __DIR__ . '/../../config/auth_middleware.php';
 
 initSecureSession();
-handleCors();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendJsonError('Method tidak diizinkan. Gunakan POST.', 405);

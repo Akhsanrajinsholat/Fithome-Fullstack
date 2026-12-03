@@ -52,9 +52,10 @@ function initSecureSession(): void {
 
         
         // SameSite=None diperlukan untuk cookie lintas situs di production.
-        // Localhost tetap menggunakan Lax.
-        $isProduction = ($_SERVER['HTTP_HOST'] ?? '') !== 'localhost'
-            && ($_SERVER['HTTP_HOST'] ?? '') !== '127.0.0.1';
+        // Localhost (termasuk localhost:8000 / 127.0.0.1:8000) tetap menggunakan Lax.
+        $host = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]);
+        $isLocalhost = in_array($host, ['localhost', '127.0.0.1', '::1'], true);
+        $isProduction = !$isLocalhost;
 
         $sameSite = $isProduction ? 'None' : 'Lax';
         $isSecure = $isProduction ? true : isHttps();
@@ -97,15 +98,26 @@ function destroySecureSession(): void {
 
     if (ini_get('session.use_cookies') && !headers_sent()) {
         $params = session_get_cookie_params();
-        setcookie(
-            session_name(),
-            '',
-            time() - 42000,
-            $params['path'] ?? '/',
-            $params['domain'] ?? '',
-            $params['secure'] ?? false,
-            $params['httponly'] ?? true
-        );
+        if (PHP_VERSION_ID >= 70300) {
+            setcookie(session_name(), '', [
+                'expires'  => time() - 42000,
+                'path'     => $params['path'] ?? '/',
+                'domain'   => $params['domain'] ?? '',
+                'secure'   => $params['secure'] ?? false,
+                'httponly' => $params['httponly'] ?? true,
+                'samesite' => $params['samesite'] ?? 'Lax',
+            ]);
+        } else {
+            setcookie(
+                session_name(),
+                '',
+                time() - 42000,
+                $params['path'] ?? '/',
+                $params['domain'] ?? '',
+                $params['secure'] ?? false,
+                $params['httponly'] ?? true
+            );
+        }
     }
 
     if (session_status() === PHP_SESSION_ACTIVE) {
