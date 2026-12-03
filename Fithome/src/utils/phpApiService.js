@@ -1,9 +1,9 @@
 /**
  * phpApiService.js — Layanan API untuk menghubungkan React Frontend ke Backend PHP FitHome
- * Menggunakan base URL http://localhost/backend-fithome atau http://localhost:8000
+ * Menggunakan URL backend production Saibara atau VITE_PHP_API_URL.
  */
 
-const API_BASE_URL = import.meta.env.VITE_PHP_API_URL || 'http://localhost:8000/api';
+import { API_BASE_URL } from '../config/api';
 
 /**
  * Helper request fetch terstandarisasi

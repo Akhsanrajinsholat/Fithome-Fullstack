@@ -1,3 +1,4 @@
+import { ADMIN_URL } from '../config/api';
 
 import { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
@@ -219,13 +220,13 @@ export default function Navbar() {
               {user ? (
                 <>
                   {isAdmin && (
-                    <Link
-                      to="/admin"
+                    <a
+                      href={ADMIN_URL}
                       className="flex items-center gap-1.5 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/20 transition-colors"
                     >
                       <ShieldCheck size={13} />
                       Dashboard Admin
-                    </Link>
+                    </a>
                   )}
 
                   <Link
@@ -320,14 +321,14 @@ export default function Navbar() {
                 {user ? (
                   <div className="space-y-2">
                     {isAdmin && (
-                      <Link
-                        to="/admin"
+                      <a
+                        href={ADMIN_URL}
                         onClick={() => setIsOpen(false)}
                         className="flex items-center justify-center gap-2 rounded-xl border border-accent/30 bg-accent/10 px-4 py-2.5 text-sm font-semibold text-accent hover:bg-accent/20 transition-colors w-full"
                       >
                         <ShieldCheck size={15} />
                         Panel Admin
-                      </Link>
+                      </a>
                     )}
 
                     <Link

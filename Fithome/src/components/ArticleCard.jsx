@@ -1,10 +1,9 @@
 import { Clock, ArrowRight } from 'lucide-react';
-
-const BACKEND_URL = 'http://localhost:8000';
+import { BACKEND_BASE_URL } from '../config/api';
 
 function normalizeArticleImage(src) {
   if (!src) return null;
-  if (src.startsWith('/uploads/')) return BACKEND_URL + src;
+  if (src.startsWith('/uploads/')) return BACKEND_BASE_URL + src;
   return src;
 }
 

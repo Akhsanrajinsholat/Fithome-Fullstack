@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Link } from 'react-router-dom';
+import { ADMIN_URL, API_BASE_URL } from '../../config/api';
 import {
   ExternalLink,
   ArrowLeft,
@@ -15,14 +16,12 @@ export default function PhpAdminFrame() {
   const [iframeKey, setIframeKey] = useState(0);
   const [isBackendUp, setIsBackendUp] = useState(true);
 
-  // Email user yang sedang login (fallback ke admin default jika tidak ada)
-  const adminEmail = user?.email || 'akhsankeduaa@gmail.com';
-  const phpAdminUrl = `https://saibara.tail8d9ed.ts.net/fithome/admin/sso.php?email=${encodeURIComponent(adminEmail)}`;
-  const directAdminUrl = `https://saibara.tail8d9ed.ts.net/fithome/admin/`;
+  const adminEmail = user?.email || '-';
+  const phpAdminUrl = ADMIN_URL;
 
   // Cek apakah server PHP aktif di port 8000
   useEffect(() => {
-    fetch('https://saibara.tail8d9ed.ts.net/fithome/api/stats.php', { method: 'GET', mode: 'cors' })
+    fetch(`${API_BASE_URL}/stats.php`, { method: 'GET', mode: 'cors', credentials: 'include' })
       .then((res) => {
         if (res.ok) setIsBackendUp(true);
       })
@@ -83,7 +82,7 @@ export default function PhpAdminFrame() {
           <div className="flex items-center gap-2">
             <AlertCircle size={15} className="shrink-0 text-amber-400" />
             <span>
-              Server PHP belum terdeteksi di <code>http://localhost:8000</code>. Jalankan file <code>serve.bat</code> di folder <code>backend-fithome</code>.
+              Server PHP belum terdeteksi di <code>https://saibara.tail8d9ed.ts.net/fithome</code>. Jalankan file <code>serve.bat</code> di folder <code>backend-fithome</code>.
             </span>
           </div>
           <button

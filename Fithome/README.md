@@ -44,3 +44,20 @@ fithome-fullstack/
     ├── api/
     ├── config/
     └── uploads/
+
+## Konfigurasi Backend Production
+
+Frontend production menggunakan backend FitHome pada server Saibara.
+
+```env
+VITE_PHP_API_URL=https://saibara.tail8d9ed.ts.net/fithome/api/
+```
+
+Nilai tersebut juga tersedia pada `.env.production`. URL API dipusatkan di `src/config/api.js`.
+
+Tombol Dashboard Admin pada navigasi frontend membuka langsung:
+
+`https://saibara.tail8d9ed.ts.net/fithome/admin/index.php`
+
+Akses halaman Admin tetap mengikuti autentikasi/session yang dikelola backend PHP. Mengarahkan browser ke URL Admin tidak dengan sendirinya membuat session PHP; pengguna harus sudah memiliki session backend yang valid.
+
