@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Link } from 'react-router-dom';
-import { API_BASE_URL, BACKEND_URL } from '../../config/api';
 import {
   ExternalLink,
   ArrowLeft,
   RefreshCw,
   ShieldCheck,
+  Server,
   AlertCircle
 } from 'lucide-react';
 
@@ -17,11 +17,12 @@ export default function PhpAdminFrame() {
 
   // Email user yang sedang login (fallback ke admin default jika tidak ada)
   const adminEmail = user?.email || 'akhsankeduaa@gmail.com';
-  const phpAdminUrl = `${BACKEND_URL}/admin/sso.php?email=${encodeURIComponent(adminEmail)}`;
+  const phpAdminUrl = `http://localhost:8000/admin/sso.php?email=${encodeURIComponent(adminEmail)}`;
+  const directAdminUrl = `http://localhost:8000/admin/`;
 
-  // Cek apakah backend PHP production/lokal dapat diakses
+  // Cek apakah server PHP aktif di port 8000
   useEffect(() => {
-    fetch(`${API_BASE_URL}/stats.php`, { method: 'GET', mode: 'cors', credentials: 'include' })
+    fetch('http://localhost:8000/api/stats.php', { method: 'GET', mode: 'cors' })
       .then((res) => {
         if (res.ok) setIsBackendUp(true);
       })
@@ -82,7 +83,7 @@ export default function PhpAdminFrame() {
           <div className="flex items-center gap-2">
             <AlertCircle size={15} className="shrink-0 text-amber-400" />
             <span>
-              Server backend PHP belum terdeteksi di <code>{BACKEND_URL}</code>. Periksa koneksi server backend FitHome.
+              Server PHP belum terdeteksi di <code>http://localhost:8000</code>. Jalankan file <code>serve.bat</code> di folder <code>backend-fithome</code>.
             </span>
           </div>
           <button

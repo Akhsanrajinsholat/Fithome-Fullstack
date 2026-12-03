@@ -4,13 +4,14 @@
  * Body: { "email": "...", "password": "..." }
  */
 
+require_once __DIR__ . '/../../config/cors.php';
+handleCors();
+
 require_once __DIR__ . '/../../config/security.php';
 require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../config/cors.php';
 require_once __DIR__ . '/../../config/auth_middleware.php';
 
 initSecureSession();
-handleCors();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendJsonError('Method tidak diizinkan. Gunakan POST.', 405);

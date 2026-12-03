@@ -3,11 +3,11 @@
  * GET /api/auth/me.php - Info user yang sedang aktif
  */
 
-require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/cors.php';
-require_once __DIR__ . '/../../config/auth_middleware.php';
-
 handleCors();
+
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/auth_middleware.php';
 
 $user = getCurrentUser();
 if (!$user) {

@@ -5,7 +5,6 @@
  */
 
 import { useState } from 'react';
-import { backendResourceUrl } from '../config/api';
 
 // Warna & ikon per muscle group
 const MUSCLE_CONFIG = {
@@ -89,7 +88,7 @@ export default function ExerciseImage({
   let imageSrc = src;
   if (imageSrc && typeof imageSrc === 'string') {
     if (imageSrc.startsWith('/uploads/')) {
-      imageSrc = backendResourceUrl(imageSrc);
+      imageSrc = `http://localhost:8000${imageSrc}`;
     }
   }
 

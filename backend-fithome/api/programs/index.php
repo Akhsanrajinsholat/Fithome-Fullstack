@@ -1,14 +1,14 @@
 <?php
 /**
- * GET  /api/programs/index.php  — List all workout programs
+ * GET  /api/programs/index.php — List all workout programs
  * POST /api/programs/index.php — Create new program (requires admin)
  */
 
-require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../config/cors.php';
-require_once __DIR__ . '/../../config/auth_middleware.php';
-
 handleCors();
+
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/auth_middleware.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 

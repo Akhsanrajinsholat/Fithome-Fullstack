@@ -50,25 +50,34 @@ function initSecureSession(): void {
 
         $isSecure = isHttps();
 
-        // Konfigurasi cookie session modern
+        
+        // SameSite=None diperlukan untuk cookie lintas situs di production.
+        // Localhost tetap menggunakan Lax.
+        $isProduction = ($_SERVER['HTTP_HOST'] ?? '') !== 'localhost'
+            && ($_SERVER['HTTP_HOST'] ?? '') !== '127.0.0.1';
+
+        $sameSite = $isProduction ? 'None' : 'Lax';
+        $isSecure = $isProduction ? true : isHttps();
+
         if (PHP_VERSION_ID >= 70300) {
-            @session_set_cookie_params([
-                'lifetime' => 0,          // Berakhir saat browser ditutup
+            session_set_cookie_params([
+                'lifetime' => 0,
                 'path'     => '/',
                 'domain'   => '',
-                'secure'   => $isSecure,   // Aktif hanya pada HTTPS, aman di localhost HTTP
-                'httponly' => true,        // Mencegah akses cookie via JavaScript (XSS mitigation)
-                'samesite' => 'Lax'        // Melindungi dari serangan CSRF antar-domain
+                'secure'   => $isSecure,
+                'httponly' => true,
+                'samesite' => $sameSite
             ]);
         } else {
-            @session_set_cookie_params(
+            session_set_cookie_params(
                 0,
-                '/; samesite=Lax',
+                '/; samesite=' . strtolower($sameSite),
                 '',
                 $isSecure,
                 true
             );
         }
+
     }
 
     if (session_status() === PHP_SESSION_NONE) {
