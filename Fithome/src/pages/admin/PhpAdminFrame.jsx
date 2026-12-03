@@ -9,7 +9,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 
-const BACKEND_URL = 'https://saibara.tail8d9ed.ts.net/fithome';
+const BACKEND_URL = 'https://saibara.tail8d9ed.ts.net/fithome/';
 const ADMIN_URL = `${BACKEND_URL}/admin/index.php`;
 const HEALTH_URL = `${BACKEND_URL}/api/stats.php`;
 
