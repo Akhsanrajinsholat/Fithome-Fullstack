@@ -17,12 +17,12 @@ export default function PhpAdminFrame() {
 
   // Email user yang sedang login (fallback ke admin default jika tidak ada)
   const adminEmail = user?.email || 'akhsankeduaa@gmail.com';
-  const phpAdminUrl = `http://localhost:8000/admin/sso.php?email=${encodeURIComponent(adminEmail)}`;
-  const directAdminUrl = `http://localhost:8000/admin/`;
+  const phpAdminUrl = `https://saibara.tail8d9ed.ts.net/fithome/admin/sso.php?email=${encodeURIComponent(adminEmail)}`;
+  const directAdminUrl = `https://saibara.tail8d9ed.ts.net/fithome/admin/`;
 
   // Cek apakah server PHP aktif di port 8000
   useEffect(() => {
-    fetch('http://localhost:8000/api/stats.php', { method: 'GET', mode: 'cors' })
+    fetch('https://saibara.tail8d9ed.ts.net/fithome/api/stats.php', { method: 'GET', mode: 'cors' })
       .then((res) => {
         if (res.ok) setIsBackendUp(true);
       })
