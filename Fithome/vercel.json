@@ -1,6 +1,10 @@
 {
     "rewrites": [
         {
+            "source": "/api/(.*)",
+            "destination": "https://saibara.tail8d9ed.ts.net/fithome/api/$1"
+        },
+        {
             "source": "/(.*)",
             "destination": "/index.html"
         }
