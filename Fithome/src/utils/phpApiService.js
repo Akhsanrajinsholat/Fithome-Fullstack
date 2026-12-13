@@ -218,6 +218,18 @@ export async function getCurrentUser() {
   });
 }
 
+export async function updateProfileName(name, csrfToken) {
+  return request('/auth/me.php', {
+    method: 'POST',
+    cache: 'no-store',
+    headers: {
+      'X-CSRF-Token': csrfToken,
+    },
+    body: JSON.stringify({ name }),
+  });
+}
+
+
 export async function logoutUser() {
   return request('/auth/logout.php', {
     method: 'POST',

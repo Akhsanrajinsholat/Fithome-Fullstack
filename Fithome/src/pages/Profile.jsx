@@ -18,6 +18,10 @@ import {
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { readWorkoutHistory } from '../utils/workoutHistory';
+import {
+  getCurrentUser,
+  updateProfileName,
+} from '../utils/phpApiService';
 
 const API_BASE_URL = (
   import.meta.env.VITE_PHP_API_URL || 'https://saibara.tail8d9ed.ts.net/fithome/api'
@@ -163,10 +167,33 @@ export default function Profile() {
     setMessage('');
 
     try {
-      let updatedUser = { ...user, name: nextName };
+      let updatedUser = { ...user };
       let nextAvatarUrl = avatarUrl;
 
-      if (selectedFile || removeAvatar) {
+      // Perbarui nama saja
+      if (!selectedFile && !removeAvatar) {
+        const sessionData = await getCurrentUser();
+        const csrfToken =
+          sessionData?.csrf_token ||
+          sessionData?.data?.csrf_token;
+
+        if (!csrfToken) {
+          throw new Error(
+            'Token keamanan tidak ditemukan. Silakan muat ulang halaman.'
+          );
+        }
+
+        const result = await updateProfileName(nextName, csrfToken);
+
+        updatedUser = result?.user || result?.data?.user;
+
+        if (!updatedUser) {
+          throw new Error('Data profil dari server tidak valid.');
+        }
+
+        nextAvatarUrl = normalizeAvatarUrl(updatedUser.avatar || '');
+      } else {
+        // Upload atau hapus foto profil
         const formData = new FormData();
         formData.append('name', nextName);
 
@@ -186,14 +213,18 @@ export default function Profile() {
         const json = await response.json();
 
         if (!response.ok || json?.status !== 'success') {
-          throw new Error(json?.message || 'Gagal memperbarui foto profil.');
+          throw new Error(
+            json?.message || 'Gagal memperbarui foto profil.'
+          );
         }
 
-        updatedUser = json?.data?.user || updatedUser;
-        nextAvatarUrl = normalizeAvatarUrl(json?.data?.url || '');
-      } else {
-        throw new Error(
-          'Endpoint pembaruan nama profil belum tersedia. Nama belum disimpan.'
+        updatedUser = json?.data?.user || {
+          ...user,
+          name: nextName,
+        };
+
+        nextAvatarUrl = normalizeAvatarUrl(
+          json?.data?.url || updatedUser.avatar || ''
         );
       }
 
@@ -201,7 +232,9 @@ export default function Profile() {
       setIsAdmin(updatedUser.role === 'admin');
       setAvatarUrl(nextAvatarUrl);
 
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
 
       setSelectedFile(null);
       setPreviewUrl('');
@@ -213,11 +246,16 @@ export default function Profile() {
         fileInputRef.current.value = '';
       }
     } catch (err) {
-      setError(err?.message || 'Profil belum dapat diperbarui. Silakan coba lagi.');
+      setError(
+        err?.message ||
+        'Profil belum dapat diperbarui. Silakan coba lagi.'
+      );
     } finally {
       setSaving(false);
     }
   };
+
+
 
   if (loading) {
     return (
