@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -26,7 +25,7 @@ import {
 const API_BASE_URL = (
   import.meta.env.VITE_PHP_API_URL || 'https://saibara.tail8d9ed.ts.net/fithome/api'
 ).replace(/\/+$/, '');
-const BACKEND_URL = API_BASE_URL.replace(/\/api\/?$/, '');
+const BACKEND_URL = 'https://saibara.tail8d9ed.ts.net/fithome';
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
@@ -307,6 +306,12 @@ export default function Profile() {
 
   const displayedPhoto = removeAvatar ? '' : previewUrl || avatarUrl;
 
+  console.log({
+    userAvatar: user?.avatar,
+    avatarUrl,
+    displayedPhoto,
+  });
+
   return (
     <section className="section">
       <div className="container-main max-w-5xl">
@@ -359,7 +364,9 @@ export default function Profile() {
                         src={displayedPhoto}
                         alt="Foto profil"
                         className="h-full w-full object-cover"
-                        onError={() => setAvatarUrl('')}
+                        onError={(event) => {
+                          console.error('Foto gagal dimuat:', event.currentTarget.src);
+                        }}
                       />
                     ) : (
                       (user.name || user.email || 'A').charAt(0).toUpperCase()
