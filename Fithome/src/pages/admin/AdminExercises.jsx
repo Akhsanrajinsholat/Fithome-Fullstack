@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import {
   Plus,
@@ -8,6 +9,7 @@ import {
   X,
   Save,
   Loader2,
+  ImagePlus,
 } from 'lucide-react';
 import {
   getExercises,
@@ -16,6 +18,8 @@ import {
   deleteExercise,
 } from '../../utils/adminService';
 import DeleteConfirmModal from '../../components/admin/DeleteConfirmModal';
+
+const API_ORIGIN = 'https://saibara.tail8d9ed.ts.net/fithome/';
 
 const DIFFICULTY_OPTIONS = [
   { value: 'beginner', label: 'Pemula' },
@@ -55,31 +59,77 @@ const emptyForm = {
   tips: '',
 };
 
+function getImageUrl(image) {
+  if (!image) return '';
+
+  if (/^https?:\/\//i.test(image) || image.startsWith('data:') || image.startsWith('blob:')) {
+    return image;
+  }
+
+  return API_ORIGIN + image.replace(/^\/+/, '');
+}
+
 function ExerciseForm({ initial, onSave, onCancel, saving }) {
   const [form, setForm] = useState(initial || emptyForm);
+  const [imageFile, setImageFile] = useState(null);
+  const [preview, setPreview] = useState(getImageUrl(initial?.image));
+
+  useEffect(() => {
+    return () => {
+      if (preview?.startsWith('blob:')) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
 
   const set = (field) => (e) => {
     const val = e.target.value;
+
     setForm((prev) => {
       const updated = { ...prev, [field]: val };
-      // Auto-sync label saat dropdown berubah
+
       if (field === 'muscleGroup') {
         const opt = MUSCLE_GROUP_OPTIONS.find((o) => o.value === val);
         updated.muscleGroupLabel = opt?.label || val;
       }
+
       if (field === 'difficulty') {
         const opt = DIFFICULTY_OPTIONS.find((o) => o.value === val);
         updated.difficultyLabel = opt?.label || val;
       }
+
       return updated;
     });
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!allowedTypes.includes(file.type)) {
+      alert('Format gambar harus JPG, PNG, atau WEBP.');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Ukuran gambar maksimal 5 MB.');
+      e.target.value = '';
+      return;
+    }
+
+    setImageFile(file);
+    setPreview(URL.createObjectURL(file));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Konversi textarea string ke array
+
     const payload = {
       ...form,
+      image: imageFile || form.image || '',
       sets: Number(form.sets),
       restSeconds: Number(form.restSeconds),
       instructions: form.instructions
@@ -92,6 +142,7 @@ function ExerciseForm({ initial, onSave, onCancel, saving }) {
         ? form.tips.split('\n').map((s) => s.trim()).filter(Boolean)
         : [],
     };
+
     onSave(payload);
   };
 
@@ -108,6 +159,7 @@ function ExerciseForm({ initial, onSave, onCancel, saving }) {
             required
           />
         </label>
+
         <label className="block space-y-1.5 text-sm font-medium">
           Nama Latihan (ID)
           <input
@@ -130,15 +182,61 @@ function ExerciseForm({ initial, onSave, onCancel, saving }) {
             required
           />
         </label>
-        <label className="block space-y-1.5 text-sm font-medium">
-          URL Gambar
+
+        <div className="space-y-2 text-sm font-medium">
+          <label htmlFor="exercise-image" className="block">
+            Gambar Latihan
+          </label>
+
+          <label
+            htmlFor="exercise-image"
+            className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-bg-secondary/40 px-4 py-4 cursor-pointer hover:border-accent transition-colors"
+          >
+            <ImagePlus size={19} className="text-accent" />
+            <span className="text-text-secondary">
+              {imageFile ? imageFile.name : 'Pilih gambar dari komputer'}
+            </span>
+          </label>
+
           <input
-            className="input-field mt-1"
-            value={form.image}
-            onChange={set('image')}
-            placeholder="https://..."
+            id="exercise-image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleImageChange}
+            className="hidden"
           />
-        </label>
+
+          <p className="text-xs text-text-muted font-normal">
+            JPG, PNG, atau WEBP. Maksimal 5 MB.
+          </p>
+
+          {preview && (
+            <div className="relative w-full max-w-xs">
+              <img
+                src={preview}
+                alt="Preview gambar latihan"
+                className="w-full h-40 object-cover rounded-xl border border-border"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setImageFile(null);
+                  setForm((prev) => ({ ...prev, image: '' }));
+                  setPreview('');
+                  const input = document.getElementById('exercise-image');
+                  if (input) input.value = '';
+                }}
+                className="absolute top-2 right-2 rounded-full bg-black/70 text-white p-1.5"
+                title="Hapus gambar pilihan"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -150,6 +248,7 @@ function ExerciseForm({ initial, onSave, onCancel, saving }) {
             ))}
           </select>
         </label>
+
         <label className="block space-y-1.5 text-sm font-medium">
           Tingkat Kesulitan
           <select className="input-field mt-1" value={form.difficulty} onChange={set('difficulty')}>
@@ -158,6 +257,7 @@ function ExerciseForm({ initial, onSave, onCancel, saving }) {
             ))}
           </select>
         </label>
+
         <label className="block space-y-1.5 text-sm font-medium">
           Peralatan
           <input
@@ -174,14 +274,17 @@ function ExerciseForm({ initial, onSave, onCancel, saving }) {
           Set
           <input className="input-field mt-1" type="number" min="1" value={form.sets} onChange={set('sets')} />
         </label>
+
         <label className="block space-y-1.5 text-sm font-medium">
           Reps
           <input className="input-field mt-1" value={form.reps} onChange={set('reps')} placeholder="10–12" />
         </label>
+
         <label className="block space-y-1.5 text-sm font-medium">
           Istirahat (det)
           <input className="input-field mt-1" type="number" min="0" value={form.restSeconds} onChange={set('restSeconds')} />
         </label>
+
         <label className="block space-y-1.5 text-sm font-medium">
           Durasi
           <input className="input-field mt-1" value={form.duration} onChange={set('duration')} placeholder="8–10 menit" />
@@ -205,7 +308,7 @@ function ExerciseForm({ initial, onSave, onCancel, saving }) {
           className="input-field mt-1 min-h-[100px] resize-y font-mono text-xs"
           value={form.instructions}
           onChange={set('instructions')}
-          placeholder={"Langkah pertama...\nLangkah kedua...\nLangkah ketiga..."}
+          placeholder={'Langkah pertama...\nLangkah kedua...\nLangkah ketiga...'}
         />
       </label>
 
@@ -215,7 +318,7 @@ function ExerciseForm({ initial, onSave, onCancel, saving }) {
           className="input-field mt-1 min-h-[80px] resize-y font-mono text-xs"
           value={form.commonMistakes}
           onChange={set('commonMistakes')}
-          placeholder={"Kesalahan pertama...\nKesalahan kedua..."}
+          placeholder={'Kesalahan pertama...\nKesalahan kedua...'}
         />
       </label>
 
@@ -225,7 +328,7 @@ function ExerciseForm({ initial, onSave, onCancel, saving }) {
           className="input-field mt-1 min-h-[80px] resize-y font-mono text-xs"
           value={form.tips}
           onChange={set('tips')}
-          placeholder={"Tip pertama...\nTip kedua..."}
+          placeholder={'Tip pertama...\nTip kedua...'}
         />
       </label>
 
@@ -238,6 +341,7 @@ function ExerciseForm({ initial, onSave, onCancel, saving }) {
         >
           <X size={15} /> Batal
         </button>
+
         <button
           type="submit"
           className="btn-primary flex-1 justify-center"
@@ -265,6 +369,7 @@ export default function AdminExercises() {
 
   const load = async () => {
     setLoading(true);
+
     try {
       const data = await getExercises();
       setExercises(data);
@@ -275,11 +380,14 @@ export default function AdminExercises() {
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   const handleSave = async (data) => {
     setSaving(true);
     setError('');
+
     try {
       if (editItem) {
         await updateExercise(editItem.id, data);
@@ -288,6 +396,7 @@ export default function AdminExercises() {
         await createExercise(data);
         setSuccess('Latihan berhasil ditambahkan!');
       }
+
       setShowForm(false);
       setEditItem(null);
       await load();
@@ -301,7 +410,9 @@ export default function AdminExercises() {
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
+
     setDeleting(true);
+
     try {
       await deleteExercise(deleteTarget.id);
       setSuccess('Latihan berhasil dihapus!');
@@ -316,13 +427,13 @@ export default function AdminExercises() {
   };
 
   const openEdit = (item) => {
-    // Konversi array kembali ke string untuk form
     setEditItem({
       ...item,
       instructions: Array.isArray(item.instructions) ? item.instructions.join('\n') : item.instructions || '',
       commonMistakes: Array.isArray(item.commonMistakes) ? item.commonMistakes.join('\n') : item.commonMistakes || '',
       tips: Array.isArray(item.tips) ? item.tips.join('\n') : item.tips || '',
     });
+
     setShowForm(true);
   };
 
@@ -342,16 +453,22 @@ export default function AdminExercises() {
             {editItem ? `Memperbarui: ${editItem.name}` : 'Isi detail latihan baru'}
           </p>
         </div>
+
         {error && (
           <div className="mb-4 rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm text-error">
             {error}
           </div>
         )}
+
         <div className="card p-6">
           <ExerciseForm
+            key={editItem?.id || 'new-exercise'}
             initial={editItem}
             onSave={handleSave}
-            onCancel={() => { setShowForm(false); setEditItem(null); }}
+            onCancel={() => {
+              setShowForm(false);
+              setEditItem(null);
+            }}
             saving={saving}
           />
         </div>
@@ -361,35 +478,39 @@ export default function AdminExercises() {
 
   return (
     <div>
-      {/* Header */}
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <div>
           <h1 className="font-heading font-black text-2xl text-text-primary flex items-center gap-2">
             <Dumbbell size={22} className="text-accent" /> Kelola Latihan
           </h1>
-          <p className="text-text-secondary text-sm mt-1">{exercises.length} latihan terdaftar</p>
+          <p className="text-text-secondary text-sm mt-1">
+            {exercises.length} latihan terdaftar
+          </p>
         </div>
+
         <button
-          onClick={() => { setShowForm(true); setEditItem(null); }}
+          onClick={() => {
+            setShowForm(true);
+            setEditItem(null);
+          }}
           className="btn-primary ml-auto"
         >
           <Plus size={16} /> Tambah Latihan
         </button>
       </div>
 
-      {/* Feedback */}
       {error && (
         <div className="mb-4 rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm text-error">
           {error}
         </div>
       )}
+
       {success && (
         <div className="mb-4 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-accent font-medium">
           ✓ {success}
         </div>
       )}
 
-      {/* Search */}
       <div className="relative mb-5">
         <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" />
         <input
@@ -400,7 +521,6 @@ export default function AdminExercises() {
         />
       </div>
 
-      {/* Table */}
       <div className="card overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-20">
@@ -409,13 +529,16 @@ export default function AdminExercises() {
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 py-20 text-text-muted">
             <Dumbbell size={40} className="opacity-30" />
-            <p className="text-sm">{search ? 'Tidak ada hasil pencarian' : 'Belum ada latihan. Tambahkan yang pertama!'}</p>
+            <p className="text-sm">
+              {search ? 'Tidak ada hasil pencarian' : 'Belum ada latihan. Tambahkan yang pertama!'}
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-bg-secondary/50">
+                  <th className="px-4 py-3 text-left font-semibold text-text-secondary">Gambar</th>
                   <th className="px-4 py-3 text-left font-semibold text-text-secondary">Nama</th>
                   <th className="px-4 py-3 text-left font-semibold text-text-secondary hidden md:table-cell">Otot</th>
                   <th className="px-4 py-3 text-left font-semibold text-text-secondary hidden sm:table-cell">Tingkat</th>
@@ -423,12 +546,30 @@ export default function AdminExercises() {
                   <th className="px-4 py-3 text-right font-semibold text-text-secondary">Aksi</th>
                 </tr>
               </thead>
+
               <tbody>
                 {filtered.map((ex, i) => (
                   <tr
                     key={ex.id}
                     className={`border-b border-border/40 transition-colors hover:bg-bg-secondary/30 ${i % 2 === 0 ? '' : 'bg-bg-secondary/10'}`}
                   >
+                    <td className="px-4 py-3">
+                      {ex.image ? (
+                        <img
+                          src={getImageUrl(ex.image)}
+                          alt={ex.name}
+                          className="w-14 h-14 rounded-lg object-cover border border-border"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <div className="w-14 h-14 rounded-lg bg-bg-secondary flex items-center justify-center">
+                          <ImagePlus size={20} className="text-text-muted" />
+                        </div>
+                      )}
+                    </td>
+
                     <td className="px-4 py-3">
                       <div>
                         <p className="font-semibold text-text-primary">{ex.name}</p>
@@ -437,21 +578,24 @@ export default function AdminExercises() {
                         )}
                       </div>
                     </td>
+
                     <td className="px-4 py-3 hidden md:table-cell text-text-secondary">
                       {ex.muscleGroupLabel}
                     </td>
+
                     <td className="px-4 py-3 hidden sm:table-cell">
-                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        ex.difficulty === 'beginner' ? 'bg-accent/10 text-accent border border-accent/20' :
+                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${ex.difficulty === 'beginner' ? 'bg-accent/10 text-accent border border-accent/20' :
                         ex.difficulty === 'intermediate' ? 'bg-blue-400/10 text-blue-400 border border-blue-400/20' :
-                        'bg-orange-400/10 text-orange-400 border border-orange-400/20'
-                      }`}>
+                          'bg-orange-400/10 text-orange-400 border border-orange-400/20'
+                        }`}>
                         {ex.difficultyLabel}
                       </span>
                     </td>
+
                     <td className="px-4 py-3 hidden lg:table-cell text-text-secondary">
                       {ex.sets} × {ex.reps}
                     </td>
+
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
@@ -461,6 +605,7 @@ export default function AdminExercises() {
                         >
                           <Pencil size={14} />
                         </button>
+
                         <button
                           onClick={() => setDeleteTarget(ex)}
                           className="rounded-lg border border-border p-1.5 text-text-secondary hover:border-error/30 hover:text-error transition-colors"
@@ -488,4 +633,3 @@ export default function AdminExercises() {
     </div>
   );
 }
-

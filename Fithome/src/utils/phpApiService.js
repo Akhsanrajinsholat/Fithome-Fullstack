@@ -1,6 +1,7 @@
+
 /**
- * phpApiService.js — Layanan API untuk menghubungkan React Frontend ke Backend PHP FitHome
- * Menggunakan base URL http://localhost/backend-fithome atau http://localhost:8000
+ * phpApiService.js
+ * Layanan API React Frontend ke Backend PHP FitHome.
  */
 
 const API_BASE_URL = (
@@ -8,13 +9,22 @@ const API_BASE_URL = (
 ).replace(/\/+$/, '');
 
 /**
- * Helper request fetch terstandarisasi
+ * Helper request fetch terstandarisasi.
+ * Mendukung JSON dan FormData.
  */
 async function request(endpoint, options = {}) {
+  const isFormData = options.body instanceof FormData;
+
   const headers = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...options.headers,
   };
+
+  // Browser harus menentukan Content-Type dan boundary untuk FormData.
+  if (isFormData) {
+    delete headers['Content-Type'];
+    delete headers['content-type'];
+  }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
@@ -31,10 +41,39 @@ async function request(endpoint, options = {}) {
   return resJson.data;
 }
 
+/**
+ * Mengubah data latihan menjadi FormData jika terdapat file gambar.
+ * Data tanpa file tetap dikirim sebagai JSON.
+ */
+function prepareExerciseData(data) {
+  if (!(data.image instanceof File)) {
+    return {
+      body: JSON.stringify(data),
+    };
+  }
+
+  const formData = new FormData();
+
+  Object.entries(data).forEach(([key, value]) => {
+    if (value === null || value === undefined) return;
+
+    if (key === 'image' && value instanceof File) {
+      formData.append('image', value);
+    } else if (typeof value === 'object') {
+      formData.append(key, JSON.stringify(value));
+    } else {
+      formData.append(key, String(value));
+    }
+  });
+
+  return { body: formData };
+}
+
 
 // ═══════════════════════════════════════════════════════════════
 // EXERCISES API
 // ═══════════════════════════════════════════════════════════════
+
 export async function getExercises(filters = {}) {
   const params = new URLSearchParams(filters).toString();
   return request(`/exercises/index.php${params ? `?${params}` : ''}`);
@@ -47,26 +86,45 @@ export async function getExerciseBySlug(slug) {
 export async function createExercise(data) {
   return request('/exercises/index.php', {
     method: 'POST',
-    body: JSON.stringify(data),
+    ...prepareExerciseData(data),
   });
 }
 
 export async function updateExercise(id, data) {
-  return request(`/exercises/detail.php?id=${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  });
+  const prepared = prepareExerciseData(data);
+
+  if (prepared.body instanceof FormData) {
+    prepared.body.append('_method', 'PUT');
+
+    return request(
+      `/exercises/detail.php?id=${encodeURIComponent(id)}`,
+      {
+        method: 'POST',
+        ...prepared,
+      }
+    );
+  }
+
+  return request(
+    `/exercises/detail.php?id=${encodeURIComponent(id)}`,
+    {
+      method: 'PUT',
+      ...prepared,
+    }
+  );
 }
 
 export async function deleteExercise(id) {
-  return request(`/exercises/detail.php?id=${id}`, {
+  return request(`/exercises/detail.php?id=${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
 }
 
+
 // ═══════════════════════════════════════════════════════════════
 // PROGRAMS API
 // ═══════════════════════════════════════════════════════════════
+
 export async function getPrograms() {
   return request('/programs/index.php');
 }
@@ -95,9 +153,11 @@ export async function deleteProgram(id) {
   });
 }
 
+
 // ═══════════════════════════════════════════════════════════════
 // ARTICLES API
 // ═══════════════════════════════════════════════════════════════
+
 export async function getArticles(filters = {}) {
   const params = new URLSearchParams(filters).toString();
   return request(`/articles/index.php${params ? `?${params}` : ''}`);
@@ -115,7 +175,7 @@ export async function createArticle(data) {
 }
 
 export async function updateArticle(id, data) {
-  return request(`/articles/detail.php?id=${id}`, {
+  return request(`/articles/detail.php?id=${encodeURIComponent(id)}`, {
     method: 'PUT',
     body: JSON.stringify(data),
   });
@@ -127,9 +187,11 @@ export async function deleteArticle(id) {
   });
 }
 
+
 // ═══════════════════════════════════════════════════════════════
 // AUTH & USERS API
 // ═══════════════════════════════════════════════════════════════
+
 export async function loginUser(email, password) {
   return request('/auth/login.php', {
     method: 'POST',
