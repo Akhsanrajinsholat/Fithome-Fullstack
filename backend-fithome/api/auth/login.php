@@ -68,11 +68,19 @@ try {
     recordLoginAttempt($pdo, $email, $clientIp, true);
 
     // Regenerasi session ID
-    session_regenerate_id(true);
+    if (!session_regenerate_id(true)) {
+    throw new RuntimeException('Gagal meregenerasi session ID.');
+    }
 
-    // Buat session tanpa hash password
+    // Simpan data user
     unset($user['password']);
     $_SESSION['user'] = $user;
+
+    // Pastikan session tersimpan sebelum respons dikirim
+    if (!session_write_close()) {
+        throw new RuntimeException('Gagal menyimpan session.');
+    }
+    
 
     // Buat token autentikasi
     $token = generateAuthToken($user);
